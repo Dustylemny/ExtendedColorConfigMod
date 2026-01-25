@@ -28,7 +28,7 @@ namespace ColorConfig
     [BepInPlugin(id, modName, version)]
     public sealed class ColorConfigMod : BaseUnityPlugin
     {
-        public const string id = "dusty.colorconfig", modName = "Extended Color Config", version = "1.3.8";
+        public const string id = "dusty.colorconfig", modName = "Extended Color Config", version = "1.4.0";
         public static readonly ConditionalWeakTable<object, InputExtras> inputExtras = new();
         public static readonly ConditionalWeakTable<object, ExtraSSMInterfaces> extraSSMInterfaces = new();
         public static readonly ConditionalWeakTable<object, ExtraExpeditionInterfaces> extraEXPInterfaces = new();

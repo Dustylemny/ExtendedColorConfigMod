@@ -31,8 +31,15 @@ namespace ColorConfig.Hooks
         public static void On_MenuObject_Update(On.Menu.MenuObject.orig_Update orig, MenuObject self)
         {
             orig(self);
-            //need to check owner if null for page cuz rw was stupid to not put a fucking null check
-            bool isSelectable = self.menu?.FreezeMenuFunctions == false && (self.owner != null && self.page == self.menu.pages.ValueOrDefault(self.menu.currentPage));
+            bool isSelectable = self.menu?.FreezeMenuFunctions == false;
+            try
+            {
+                isSelectable = isSelectable && self == self.menu.pages.ValueOrDefault(self.menu.currentPage) || (self.owner != null && self.page == self.menu.pages.ValueOrDefault(self.menu.currentPage));
+            }
+            catch (Exception e)
+            {
+                isSelectable = false;
+            }
             if (self is ICopyPasteConfig cpyPstConfig && cpyPstConfig.ShouldCopyPaste && isSelectable)
             {
                 if (self.menu.CopyShortcutPressed())
