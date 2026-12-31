@@ -1,21 +1,22 @@
-﻿using System;
-using System.Globalization;
-using System.Collections.Generic;
-using System.Linq;
-using Menu;
-using RWCustom;
-using UnityEngine;
-using Menu.Remix.MixedUI;
-using MoreSlugcats;
-using JollyCoop.JollyMenu;
-using MonoMod.Cil;
-using System.Reflection;
-using MonoMod.RuntimeDetour;
-using ColorConfig.MenuUI;
-using ColorConfig.WeakUITable;
-using static ColorConfig.ColConversions;
-using System.Data.SqlTypes;
+﻿using ColorConfig.Hooks.External;
 using ColorConfig.MenuUI.Objects;
+using ColorConfig.WeakUITable;
+using JollyCoop.JollyMenu;
+using Menu;
+using Menu.Remix.MixedUI;
+using MonoMod.Cil;
+using MonoMod.RuntimeDetour;
+using MoreSlugcats;
+using RWCustom;
+using System;
+using System.Collections.Generic;
+using System.Data.SqlTypes;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using static ColorConfig.ColConversions;
+using static ColorConfig.ColorHelper;
 
 namespace ColorConfig
 {
@@ -53,15 +54,14 @@ namespace ColorConfig
         }
 
         //for faster getting collection values
-        public static List<T> Exclude<T>(this List<T> list, int index)
+        public static T[] Exclude<T>(this T[] list, int index)
         {
-            T[] result = new T[list.Count - 1];
-            list.CopyTo(0, result, 0, index);
-            list.CopyTo(index + 1, result, index, list.Count - 1 - index);
-            return [..result];
+            T[] result = new T[list.Length - 1];
+            Array.Copy(list, 0, result, 0, index);
+            Array.Copy(list, index + 1, result, index, list.Length - 1 - index);
+            return result;
         }
-        public static T? ValueOrDefault<T>(this IList<T>? list, int index, T? defaultValue) => (list != null && list.Count > index && index >= 0) ? list[index] : defaultValue;
-        public static T? ValueOrDefault<T>(this IList<T>? list, int index) => ValueOrDefault(list!, index, default);
+        public static T? ValueOrDefault<T>(this IList<T>? list, int index, T? defaultValue = default) => (list != null && list.Count > index && index >= 0) ? list[index] : defaultValue;
 
         //Fixed Backtrack issues
         public static string[] FindFilePaths(string directoryName, string fileFormat = "", bool directories = false, bool includeAll = false) => [.. AssetManager.ListDirectory(directoryName, directories, includeAll).Where(x => x.EndsWith(fileFormat))];
@@ -157,6 +157,12 @@ namespace ColorConfig
             if (obj == null) return;
             obj.RemoveSprites();
             container.RemoveSubObject(obj);
+        }
+        public static void ClearMenuObject(this MenuObject obj)
+        {
+            if (obj == null) return;
+            obj.RemoveSprites();
+            obj.owner?.RemoveSubObject(obj);
         }
         public static void SafeAddSubObjects(this MenuObject? container, params MenuObject?[] menuobjs) => container?.subObjects?.AddRange(menuobjs.Where(x => x != null));
         public static void MutualMenuObjectBind(this MenuObject menuObject, MenuObject bindWith, bool bindIsLast, bool leftRight = false, bool bottomTop = false)
@@ -256,7 +262,7 @@ namespace ColorConfig
 
         //ssmstuff
         public static SlugcatStats.Name StorySlugcat(this SlugcatSelectMenu ssM) => ssM.colorInterface != null ? ssM.colorInterface.slugcatID : ssM.slugcatColorOrder[ssM.slugcatPageIndex];
-        public static ExtraSSMInterfaces GetExtraSSMInterface(this object ssM) => ColorConfigMod.extraSSMInterfaces.GetValue(ssM, (_) => new());
+        public static PreSlidersExtraInterface GetExtraSSMInterface(this Menu.Menu menu) => ColorConfigMod.extraSSMInterfaces.GetValue(menu, (_) => new(menu));
         public static List<Vector3> SlugcatSelectMenuHSLs(this SlugcatSelectMenu ssM) => ssM.MenuHSLs(ssM.StorySlugcat());
         public static Vector3 SlugcatSelectMenuHSL(this SlugcatSelectMenu ssM)
         {
@@ -304,7 +310,6 @@ namespace ColorConfig
                 IDGroups.Add(new(MenuToolObj.HSVSliderIDS, MenuToolObj.HSVNames, MenuToolObj.HueOOShowInt, MenuToolObj.hueOOMultipler, MenuToolObj.HueOOSigns));
         }
       
-        public static Vector2 BaseScreenColorInterfacePos(this ProcessManager manager) => new(1000 - (1366 - manager.rainWorld.options.ScreenSize.x) / 2, manager.rainWorld.options.ScreenSize.y - 100);
         //jolly-coop stuff
         public static Slider[] JollyHSLSliders(this ColorChangeDialog.ColorSlider colSlider)
         {
@@ -335,80 +340,24 @@ namespace ColorConfig
         //expedition stuff
         public static ExtraExpeditionInterfaces GetExtraEXPInterface(this object charSelectPage) => ColorConfigMod.extraEXPInterfaces.GetValue(charSelectPage, (_) => new());
         public static SlugcatStats.Name ExpeditionSlugcat() => Expedition.ExpeditionData.slugcatPlayer;
-        public static void TrySaveExpeditionColorsToCustomColors(this Menu.Menu menu, SlugcatStats.Name name) => PlayerGraphics.customColors = !ModManager.JollyCoop && menu.IsCustomColorEnabled(name) && ModOptions.Instance.EnableExpeditionColorConfig.Value ? [.. menu.MenuHSLs(name).Select(ColConversions.HSL2RGB)] : null;
-
-        //slider wonkiness (Assuming one slider is dragged only)
-        public static Vector3 FixNonHueSliderWonkiness(Vector3 pendingHSL, Vector3 currentHSL)
+        public static void TrySetExpeditionColorsToCustomColors(this Menu.Menu menu, SlugcatStats.Name name)
         {
-            if ((pendingHSL.y == 0 && pendingHSL.y == currentHSL.y) || pendingHSL.x == 0 && currentHSL.x == 1) return new(currentHSL.x, pendingHSL.y, pendingHSL.z);
-            return pendingHSL;
+            PlayerGraphics.customColors = null;
+            if (SafeExternalUtils.IsRainMeadowExpeditionMenu(menu)) return;
+            if (!ModManager.JollyCoop && menu.IsCustomColorEnabled(name) && ModOptions.Instance.EnableExpeditionColorConfig.Value)
+                PlayerGraphics.customColors = [.. menu.MenuHSLs(name).Select(ColConversions.HSL2RGB)];
         }
 
         //sliderpages
-        public static void ChangeSliderID<T>(this T? slider, Slider.SliderID id) where T : Slider
+        public static void ChangeSliderID(this Slider? slider, Slider.SliderID id)
         {
             if (slider == null) return;
             slider.ID = id;
         }
-        public static void UpdateSliderValue<T>(this T? slider) where T : Slider
+        public static void UpdateSliderValue(this Slider? slider)
         {
             if (slider == null) return;
             slider.floatValue = slider.floatValue;
-        }
-
-        //basic conversion stuff
-        public static string SetHSLSaveString(Vector3 hsl) => $"{hsl.x},{hsl.y},{hsl.z}";
-        public static bool IsHexCodesSame(this string value, string newvalue, bool rGBA = false, bool capSensitive = false)
-        {
-            //assuming first and second are hexcodes
-            string one = value.TrimStart('#');
-            string two = newvalue.TrimStart('#');
-            one = one.Substring(0, rGBA? 8 : 6);
-            two = two.Substring(0, rGBA ? 8 : 6);
-            return one.Equals(two, capSensitive? StringComparison.InvariantCulture : StringComparison.InvariantCultureIgnoreCase);
-        }
-        public static bool IfHexCodeValid(string? value, out Color result) => ColorUtility.TryParseHtmlString("#" + value?.TrimStart('#'), out result);
-        public static Color RGBClamp01(Color color) => new(Mathf.Clamp01(color.r), Mathf.Clamp01(color.g), Mathf.Clamp01(color.b));
-        public static Color Vector32RGB(this Vector3 vector) => new(vector.x, vector.y, vector.z);
-        public static Vector3 RGB2Vector3(this Color color) => new(color.r, color.g, color.b);
-        public static Vector3 HSL2Vector3(this HSLColor hSLColor) => new(hSLColor.hue, hSLColor.saturation, hSLColor.lightness);
-        public static Vector3 RXHSl2Vector3(this RXColorHSL colorHSL) =>  new(colorHSL.h, colorHSL.s, colorHSL.l);
-        public static HSLColor Vector32HSL(this Vector3 hsl) => new(hsl.x, hsl.y, hsl.z);
-        public static RXColorHSL Vector32RXHSL(this Vector3 hsl) => new(hsl.x, hsl.y, hsl.z);
-      
-        //for rw clamp
-        public static Vector3 RWIIIClamp(Vector3 iii, CustomColorModel colorSpace, out Vector3 hsl, bool shouldClampHue = true)
-        {
-            if (colorSpace == CustomColorModel.RGB)
-            {
-                Color col = Vector32RGB(iii);
-                hsl = Custom.RGB2HSL(new(iii.x, iii.y, iii.z));
-                if (hsl.z < MenuToolObj.hslClampMin.z)
-                {
-                    hsl = Vector3Clamp(hsl, MenuToolObj.hslClampMin, MenuToolObj.hslClampMax);
-                    col = HSL2RGB(hsl);
-                }
-                return new(col.r, col.g, col.b);
-            }
-            if (colorSpace == CustomColorModel.HSV)
-            {
-                hsl = HSV2HSL(iii);
-                if ((iii.x > MenuToolObj.hslClampMax.x && shouldClampHue) || hsl.z < MenuToolObj.hslClampMin.z)
-                {
-                    hsl = Vector3Clamp(hsl, MenuToolObj.hslClampMin, shouldClampHue ? MenuToolObj.hslClampMax : default);
-                    return HSL2HSV(hsl);
-                }
-                return iii;
-            }
-            hsl = Vector3Clamp(iii, MenuToolObj.hslClampMin, shouldClampHue ? MenuToolObj.hslClampMax : default);
-            return hsl;
-        }
-        public static Vector3 Vector3Clamp(Vector3 value, Vector3 min = default, Vector3 max = default)
-        {
-            min = min == default ? Vector3.zero : min;
-            max = max == default ? Vector3.one : max;
-            return new(Mathf.Clamp(value.x, min.x, max.x),
-                Mathf.Clamp(value.y, min.y, max.y), Mathf.Clamp(value.z, min.z, max.z));
         }
     }
 

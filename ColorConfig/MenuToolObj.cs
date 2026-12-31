@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Menu;
+using MoreSlugcats;
 
 namespace ColorConfig
 {
@@ -35,14 +36,14 @@ namespace ColorConfig
             {
                 Color color = ColConversions.HSL2RGB(hsl);
                 color[RGBSliderIDS.IndexOf(slider.ID)] = f;
-                SmallUtils.Vector32RGB(SmallUtils.RWIIIClamp(SmallUtils.RGB2Vector3(SmallUtils.RGBClamp01(color)), CustomColorModel.RGB, out Vector3 newRGBHSL));
-                applyHSL.Invoke(SmallUtils.FixNonHueSliderWonkiness(newRGBHSL, hsl));
+                ColorHelper.Vector32RGB(ColorHelper.RWIIIClamp(ColorHelper.RGB2Vector3(ColorHelper.RGBClamp01(color)), CustomColorModel.RGB, out Vector3 newRGBHSL));
+                applyHSL.Invoke(ColorHelper.FixHSLExchangeWonkiness(newRGBHSL, hsl));
             }
             if (HSVSliderIDS.Contains(slider.ID))
             {
                 Vector3 hsv = ColConversions.HSL2HSV(hsl);
                 hsv[HSVSliderIDS.IndexOf(slider.ID)] = f;
-                SmallUtils.RWIIIClamp(hsv, CustomColorModel.HSV, out Vector3 newHSVHSL, clampHue);
+                ColorHelper.RWIIIClamp(hsv, CustomColorModel.HSV, out Vector3 newHSVHSL, clampHue);
                 applyHSL.Invoke(newHSVHSL);
             }
         }
@@ -50,7 +51,6 @@ namespace ColorConfig
         {
             f = -1;
             if (slider?.ID == null) return false;
-
             if (RGBSliderIDS.Contains(slider.ID))
                 f = ColConversions.HSL2RGB(hsl)[RGBSliderIDS.IndexOf(slider.ID)];
             if (HSVSliderIDS.Contains(slider.ID))

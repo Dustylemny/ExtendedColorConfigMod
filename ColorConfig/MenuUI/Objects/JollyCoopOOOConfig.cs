@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Menu;
 using JollyCoop.JollyMenu;
+using ColorConfig;
 
 namespace ColorConfig.MenuUI.Objects
 {
@@ -15,30 +16,29 @@ namespace ColorConfig.MenuUI.Objects
         public MenuLabel valueLabel;
         public SliderPages oOOPages;
         //public List<SliderIDGroup> oOOIDGroups; removed that since instead of parsing num, we get slider owner instead
-        public HexTypeBox? hexInterface;
+        public HexInterface? hexInterface;
         public JollyCoopOOOConfig(Menu.Menu menu, ColorChangeDialog.ColorSlider owner, /*int bodyPartNum,*/ bool removeHSL = false, bool addHexInterface = true) : base(menu, owner, owner.pos)
         {
             //no need bodynum
             List<SliderIDGroup> oOOIDGroups = [];
             AddJollySliderIDGroups(oOOIDGroups, owner, removeHSL);
-            oOOPages = new(menu, this, [owner.hueSlider, owner.satSlider, owner.litSlider], oOOIDGroups, new Vector2(0, 39.5f), -pos)
+            oOOPages = new(menu, this, [owner.hueSlider, owner.satSlider, owner.litSlider], [.. oOOIDGroups], new Vector2(0, 39.5f), -pos)
             {
-                roundingType = ModOptions.Instance.SliderRounding.Value,
-                showValues = false,
+                copyPaste = ModOptions.Instance.CopyPasteForSliders.Value,
+                RoundingType = ModOptions.Instance.SliderRounding.Value,
+                ShowValues = false,
                 DecimalCount = ModOptions.DeCount,
             };
-            oOOPages.LoadMethodToAllSliders((slider, pages, i) => slider.ChangeSliderID(pages.CurrentGroup.SafeID(i)));
+            oOOPages.LoadMethodToAllSliders((slider, i) => slider.ChangeSliderID(oOOPages.CurrentGroup.SafeID(i)));
             valueLabel = new(menu, this, "", new(120, 23), new(80, 30), false);
             if (addHexInterface)
             {
                 hexInterface = new(menu, this, new(120f, -100f));
-                hexInterface.OnSaveNewTypedColor += (hex, hsl, rgb) =>
+                hexInterface.OnSaveNewTypedColor += hsl =>
                 {
                     owner.hslColor = hsl.Vector32HSL();
-                    owner.color = rgb;
-                    owner.hueSlider.UpdateSliderValue();
-                    owner.satSlider.UpdateSliderValue();
-                    owner.litSlider.UpdateSliderValue();
+                    owner.color = ColConversions.HSL2RGB(hsl);
+                    oOOPages.LoadMethodToAllSliders((slider, i) => slider.UpdateSliderValue());
                 };
             }
             this.SafeAddSubObjects(oOOPages, valueLabel, hexInterface);
@@ -47,7 +47,7 @@ namespace ColorConfig.MenuUI.Objects
         {
             base.Update();
             if (owner is ColorChangeDialog.ColorSlider colSlider)
-                hexInterface?.SaveNewHSL(colSlider.hslColor.HSL2Vector3());
+                hexInterface?.LoadNewColor(colSlider.hslColor.HSL2Vector3(), CustomColorModel.HSL);
 
             valueLabel.label.color = color;
             if (ModOptions.ShowVisual && oOOPages != null)

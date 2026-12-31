@@ -11,7 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace ColorConfig.MenuUI.Objects
+namespace ColorConfig.MenuUI.ColorPresetUI
 {
     public class SelectColorPresetPage : PositionedMenuObject
     {
@@ -45,11 +45,11 @@ namespace ColorConfig.MenuUI.Objects
             UIelement[] uielements = [..colorPresetsScrollBox.items];
             OpScrollBox.RemoveItemsFromScrollBox(uielements);
             uielements.Do(x => { x.Deactivate(); x.Unload(); x.wrapper.tabWrapper.ClearMenuObject(x.wrapper); x.wrapper.tabWrapper.wrappers.Remove(x);});
-            colorPresetsScrollBox.SetContentSize(100 * (ColorPresetManager.colorPresets.Count / 3), true);
+            colorPresetsScrollBox.SetContentSize(100 * Mathf.CeilToInt(ColorPresetManager.colorPresets.Count / 3f), true);
             float sizeX = (colorPresetsScrollBox.size.x - colorPresetsScrollBox._SliderSize.x - 10) / 3; //spacing must be 5
             for (int i = 0; i < ColorPresetManager.colorPresets.Count; i++)
             {
-                ColorPreset colorPreset = ColorPresetManager.colorPresets[i];
+                ColorPresets.ColorPreset colorPreset = ColorPresetManager.colorPresets[i];
                 int indexInColumn = i % 3;
                 Vector2 pos = new(indexInColumn * sizeX, colorPresetsScrollBox.contentSize - 100 * ((i / 3) + 1));
                 OpSimpleButton btn = new(pos, new(sizeX, 100), colorPreset.presetName);
@@ -58,7 +58,7 @@ namespace ColorConfig.MenuUI.Objects
 
             }
         }
-        public void OnPresetButtonClick(OpSimpleButton btn,ColorPreset colorPreset)
+        public void OnPresetButtonClick(OpSimpleButton btn, ColorPresets.ColorPreset colorPreset)
         {
             (menu as ColorPresetDialog)?.editColorPresetPage.SelectColorPreset(colorPreset);
         }

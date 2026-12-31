@@ -69,18 +69,21 @@ namespace ColorConfig.MenuUI.Objects
         {
             RefreshInterface();
             CurrentOffset = offset;
-            SmallUtils.HelpPopulatePage(bodyNames.Count, CurrentOffset, perPage, (i) =>
+            int num = CurrentOffset * perPage;
+            int max = Mathf.Min(bodyNames.Count - num, perPage);
+            for (int i = 0; i < max; i++)
             {
-                string name = bodyNames[i];
-                SimpleButton bodyButton = new(menu, this, menu.Translate(name), OPENINTERFACESINGAL + i.ToString(CultureInfo.InvariantCulture), new Vector2(i % perPage * 90, -50), new(80, 30));
+                int index = i + num;
+                string name = bodyNames[index];
+                SimpleButton bodyButton = new(menu, this, menu.Translate(name), OPENINTERFACESINGAL + index.ToString(CultureInfo.InvariantCulture), new Vector2(i * 90, -50), new(80, 30));
                 RoundedRect bodyColorBorder = new(menu, this, new(bodyButton.pos.x + bodyButton.size.x / 4, bodyButton.pos.y + 50), new(40, 40), false);
                 MenuIllustration bodyColor = new(menu, this, "", "square", bodyColorBorder.pos + new Vector2(2, 2), false, false);
                 subObjects.AddRange([bodyButton, bodyColorBorder, bodyColor]);
                 menu.MutualMenuObjectBind(bodyButtons.ValueOrDefault((i - 1) % perPage), bodyButton, true);
                 bodyButtons.AddToArray(bodyButton);
                 bodyColorBorders.AddToArray(bodyColorBorder);
-                bodyColors.Add(bodyColor, i);
-            });
+                bodyColors.Add(bodyColor, index);
+            }
             UpdateButtonSelectable();
             (menu as ExpeditionColorDialog)?.RemoveColorInterface();
         }

@@ -1,11 +1,13 @@
-﻿using System;
+﻿using ColorConfig.ColorPresets;
+using ColorConfig.MenuUI;
+using Menu;
+using Menu.Remix;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ColorConfig.MenuUI;
-using Menu;
-using Menu.Remix;
+using UnityEngine;
 namespace ColorConfig.Hooks
 {
     public static partial class ColorConfigHooks
@@ -26,6 +28,10 @@ namespace ColorConfig.Hooks
         public static void On_Menu_Update(On.Menu.Menu.orig_Update orig, Menu.Menu self)
         {
             self.GetInputExtras().UpdateInputs();
+            /*if (Input.GetKey(KeyCode.O) && self.manager.dialog is not ColorPresetDialog)
+            {
+                self.manager.ShowDialog(new ColorPresetDialog(self.manager));
+            }*/
             orig(self);
         }
         public static void On_MenuObject_Update(On.Menu.MenuObject.orig_Update orig, MenuObject self)
@@ -34,7 +40,7 @@ namespace ColorConfig.Hooks
             bool isSelectable = self.menu?.FreezeMenuFunctions == false;
             try
             {
-                isSelectable = isSelectable && self == self.menu.pages.ValueOrDefault(self.menu.currentPage) || (self.owner != null && self.page == self.menu.pages.ValueOrDefault(self.menu.currentPage));
+                isSelectable = isSelectable && self.page == self.menu.pages.ValueOrDefault(self.menu.currentPage);
             }
             catch (Exception e)
             {

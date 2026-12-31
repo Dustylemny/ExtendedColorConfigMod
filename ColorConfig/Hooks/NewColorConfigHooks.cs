@@ -11,6 +11,7 @@ using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using ColorConfig.MenuUI;
 using ColorConfig.WeakUITable;
+using ColorConfig.Hooks.External;
 namespace ColorConfig.Hooks
 {
     public static partial class ColorConfigHooks

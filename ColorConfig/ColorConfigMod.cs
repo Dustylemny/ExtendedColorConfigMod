@@ -28,9 +28,9 @@ namespace ColorConfig
     [BepInPlugin(id, modName, version)]
     public sealed class ColorConfigMod : BaseUnityPlugin
     {
-        public const string id = "dusty.colorconfig", modName = "Extended Color Config", version = "1.4.0";
+        public const string id = "dusty.colorconfig", modName = "Extended Color Config", version = "1.5.0";
         public static readonly ConditionalWeakTable<object, InputExtras> inputExtras = new();
-        public static readonly ConditionalWeakTable<object, ExtraSSMInterfaces> extraSSMInterfaces = new();
+        public static readonly ConditionalWeakTable<object, PreSlidersExtraInterface> extraSSMInterfaces = new();
         public static readonly ConditionalWeakTable<object, ExtraExpeditionInterfaces> extraEXPInterfaces = new();
         public static readonly ConditionalWeakTable<JollyCoop.JollyMenu.ColorChangeDialog.ColorSlider, JollyCoopOOOConfig> extraJollyInterfaces = new();
         public static readonly ConditionalWeakTable<OpColorPicker, ColorPickerExtras> extraColorPickerStuff = new();
@@ -43,11 +43,11 @@ namespace ColorConfig
         public void OnEnable()
         {
             Logger = base.Logger;
-            Logger.LogMessage("Getting ready to add new color configs!");;
-            On.RainWorld.OnModsInit += On_RainWorld_OnModsInit;
+            Logger.LogMessage("Getting ready to add new color configs!");
+            On.RainWorld.OnModsInit += RainWorld_OnModsInit;
             Logger.LogMessage("Beep boop beep!");
         }
-        public void On_RainWorld_OnModsInit(On.RainWorld.orig_OnModsInit orig, RainWorld self)
+        public void RainWorld_OnModsInit(On.RainWorld.orig_OnModsInit orig, RainWorld self)
         {
             orig(self);
             if (!IsApplied)

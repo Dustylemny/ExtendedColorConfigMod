@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Menu;
 using ColorConfig.MenuUI;
 using ColorConfig.WeakUITable;
+using ColorConfig.Hooks.External;
 
 namespace ColorConfig.Hooks
 {
@@ -33,14 +34,15 @@ namespace ColorConfig.Hooks
         }
         public static void On_ExpeditionMenu_Singal(On.Menu.ExpeditionMenu.orig_Singal orig, ExpeditionMenu self, MenuObject sender, string message)
         {
-            if (ColorConfigMod.IsBingoOn)
-                BingoModUtils.TryApplyBingoColors(self, message);
+                SafeExternalUtils.TryApplyBingoColors(self, message);
             orig(self, sender, message);
         }
         public static void On_CharacterSelectPage_Ctor(On.Menu.CharacterSelectPage.orig_ctor orig, CharacterSelectPage self, Menu.Menu menu, MenuObject owner, Vector2 pos)
         {
             orig(self, menu, owner, pos);
             ExtraExpeditionInterfaces eeI = self.GetExtraEXPInterface();
+            if (SafeExternalUtils.IsRainMeadowExpeditionMenu(menu)) return;
+
             if (!ModManager.JollyCoop && ModManager.MMF && eeI.colorConfig == null && ModOptions.Instance.EnableExpeditionColorConfig.Value)
             {
                 eeI.colorConfig = new(menu, self, "colorconfig_slugcat_noncoloured", "DUSTY_EXPEDITION_CONFIG", new(440 + (self.jollyToggleConfigMenu?.pos == new Vector2(440, 550) ? -self.jollyToggleConfigMenu.size.x - 10 : 0), 550));
@@ -54,12 +56,11 @@ namespace ColorConfig.Hooks
         {
             orig(self);
             SymbolButton? colorConfig = self.GetExtraEXPInterface().colorConfig;
-            if (colorConfig != null)
-            {
+            if (colorConfig == null) return;
                 colorConfig.MenuObjectBind((self.menu as ExpeditionMenu)?.muteButton, left: true, top: true);
                 colorConfig.MenuObjectBind(self.jollyToggleConfigMenu != null ? self.jollyToggleConfigMenu : self.slugcatButtons.ValueOrDefault(0), true);
                 colorConfig.MenuObjectBind(self.slugcatButtons.Length > 3 ? self.slugcatButtons[3] : self.confirmExpedition, bottom: true);
-            }
+            
         }
         public static void On_CharacterSelectPage_Singal(On.Menu.CharacterSelectPage.orig_Singal orig, CharacterSelectPage self, MenuObject sender, string message)
         {
@@ -88,12 +89,13 @@ namespace ColorConfig.Hooks
         }
         public static void On_CharacterSelectPage_LoadGame(On.Menu.CharacterSelectPage.orig_LoadGame orig, CharacterSelectPage self)
         {
-            self.menu.TrySaveExpeditionColorsToCustomColors(SmallUtils.ExpeditionSlugcat());
+
+            self.menu.TrySetExpeditionColorsToCustomColors(SmallUtils.ExpeditionSlugcat());
             orig(self);
         }
         public static void On_ChallengeSelectPage_StartGame(On.Menu.ChallengeSelectPage.orig_StartGame orig, ChallengeSelectPage self)
         {
-            self.menu.TrySaveExpeditionColorsToCustomColors(SmallUtils.ExpeditionSlugcat());
+            self.menu.TrySetExpeditionColorsToCustomColors(SmallUtils.ExpeditionSlugcat());
             orig(self);
         }
         public static string GetColorEnabledSprite(Menu.Menu menu) => menu.IsCustomColorEnabled(Expedition.ExpeditionData.slugcatPlayer) ? "colorconfig_slugcat_coloured" : "colorconfig_slugcat_noncoloured";

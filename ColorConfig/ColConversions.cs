@@ -42,8 +42,6 @@ namespace ColorConfig
             return new(hsl.x, sat, val);
         }
         public static string RGB2Hex(this Color rgb) => ColorUtility.ToHtmlStringRGB(rgb);
-        public static string HSV2Hex(Vector3 hsv) => HSV2RGB(hsv).RGB2Hex();
-        public static string HSL2Hex(Vector3 hsl) => HSL2RGB(hsl).RGB2Hex();
 
     }
 }

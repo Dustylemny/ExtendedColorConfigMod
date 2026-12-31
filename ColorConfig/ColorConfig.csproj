@@ -5,7 +5,21 @@
     <LangVersion>latest</LangVersion>
    <Nullable>enable</Nullable>
    <AssemblyVersion>1.4.0</AssemblyVersion>
+	  <OutputPath>C:\Program Files (x86)\Steam\steamapps\common\Rain World\RainWorld_Data\StreamingAssets\mods\colorconfig\plugins</OutputPath>
+	  <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	  <ExcludeBuildOutput>true</ExcludeBuildOutput>
   </PropertyGroup>
+	<ItemDefinitionGroup>
+		<PackageReference>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<ProjectReference>
+			<PrivateAssets>all</PrivateAssets>
+		</ProjectReference>
+		<Reference>
+			<Private>false</Private>
+		</Reference>
+	</ItemDefinitionGroup>
   <ItemGroup>
     <Reference Include="0Harmony">
       <HintPath>..\..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Rain World\BepInEx\core\0Harmony.dll</HintPath>
@@ -38,7 +52,7 @@
       <HintPath>..\..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Rain World\BepInEx\core\MonoMod.Utils.dll</HintPath>
     </Reference>
     <Reference Include="Rain Meadow">
-      <HintPath>..\..\..\..\..\Downloads\NStrip\rain world\PUBLIC-Rain Meadow.dll</HintPath>
+      <HintPath>..\..\..\..\..\OneDrive\Documents\ForMyMods\NStrip\rain world\PUBLIC-Rain Meadow.dll</HintPath>
     </Reference>
 	  <Reference Include="UnityEngine">
 		  <HintPath>..\..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Rain World\RainWorld_Data\Managed\UnityEngine.dll</HintPath>

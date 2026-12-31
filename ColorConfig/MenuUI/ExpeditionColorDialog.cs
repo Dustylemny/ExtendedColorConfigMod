@@ -13,6 +13,16 @@ namespace ColorConfig.MenuUI
 {
     public class ExpeditionColorDialog : DialogNotify, CheckBox.IOwnCheckBox
     {
+        public const string colorCheckboxSingal = "COLORCHECKED";
+        public int colorChooser;
+        public bool colorChecked, shouldClampHue, openHex, showDisplay;
+        public Vector2 sliderSize = new(200, 30), offset = new(0, -40);
+        public CheckBox colorCheckbox;
+        public SlugcatStats.Name id;
+        public OOOSliders? sliders;
+        public SimpleButton? defaultColor;
+        public HexInterface? hexTypeBox;
+        public ExpeditionColorInterface? bodyInterface;
         //if remix is on
         public List<SliderIDGroup> SliderIDGroups
         {
@@ -45,7 +55,7 @@ namespace ColorConfig.MenuUI
         public override void Update()
         {
             base.Update();
-            hexTypeBox?.SaveNewHSL(ExpeditionHSL());
+            hexTypeBox?.LoadNewColor(ExpeditionHSL(), CustomColorModel.HSL);
         }
         public override void Singal(MenuObject sender, string message)
         {
@@ -113,20 +123,24 @@ namespace ColorConfig.MenuUI
         public void AddColorInterface()
         {
             if (sliders == null)
-                pages[0].subObjects.Add(sliders = new(this, pages[0], new(size.x, size.y - 10), offset, sliderSize, SliderIDGroups, new(0, 30)));
+            {
+                sliders = new(this, pages[0], new(size.x, size.y - 10), offset, sliderSize, [.. SliderIDGroups], new(0, 30));
+                var sliderPage = sliders.oOOPages;
+                sliderPage.ShowValues = ModOptions.ShowVisual;
+                sliderPage.copyPaste = ModOptions.Instance.CopyPasteForSliders.Value;
+                sliderPage.RoundingType = ModOptions.Instance.SliderRounding.Value;
+                sliderPage.DecimalCount = ModOptions.DeCount;
+                pages[0].subObjects.Add(sliders);
+            }
             if (defaultColor == null)
                 pages[0].subObjects.Add(defaultColor = new(this, pages[0], Translate("Restore Default"), "DEFAULTCOL", size + sliders.sliderOOO.pos + offset + new Vector2(0, sliders.oOOPages?.PagesOn == true ? -40 : 0), new(SizeXOfDefaultCol, 30)));
             if (hexTypeBox == null && openHex)
             {
                 hexTypeBox = new(this, pages[0], defaultColor.pos + new Vector2(defaultColor.size.x + 10, 0));
-                hexTypeBox.OnSaveNewTypedColor += (hex, hsl, rgb) =>
+                hexTypeBox.OnSaveNewTypedColor += hsl =>
                 {
-                    SaveHSLString(hex.newPendingHSL);
-                    if (sliders == null) return;
-
-                    sliders.sliderO.UpdateSliderValue();
-                    sliders.sliderOO.UpdateSliderValue();
-                    sliders.sliderOOO.UpdateSliderValue();
+                    SaveHSLString(hsl);
+                    sliders?.oOOPages.LoadMethodToAllSliders((s, i) => s.UpdateSliderValue());
                 };
                 pages[0].subObjects.Add(hexTypeBox);
             }
@@ -174,19 +188,9 @@ namespace ColorConfig.MenuUI
             for (int i = 0; i < list.Count; i++)
             {
                 Vector3 hsl = Custom.RGB2HSL(Custom.hexToColor(list[i]));
-                list[i] = SmallUtils.SetHSLSaveString(hsl);
+                list[i] = ColorHelper.SetHSLSaveString(hsl);
             }
             return new ExpeditionColorInterface(this, pages[0], pos, slugcatID, names, list, showDisplay);
         }
-        public const string colorCheckboxSingal = "COLORCHECKED";
-        public int colorChooser;
-        public bool colorChecked, shouldClampHue, openHex, showDisplay;
-        public Vector2 sliderSize = new(200, 30), offset = new(0, -40);
-        public CheckBox colorCheckbox;
-        public SlugcatStats.Name id;
-        public OOOSliders? sliders;
-        public SimpleButton? defaultColor;
-        public HexTypeBox? hexTypeBox;
-        public ExpeditionColorInterface? bodyInterface;
     }
 }

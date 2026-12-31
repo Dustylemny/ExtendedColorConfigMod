@@ -187,10 +187,13 @@ namespace ColorConfig
         {
             for (int pointer = Math.Max(0, oOO - 4); pointer <= Math.Min(100, oOO + 4); pointer++)
             {
-                int middleOfoOO = 5 - Math.Abs(oOO - pointer), start = positioner > 50 ? 0 : 101 - middleOfoOO, control = positioner > 50 ? middleOfoOO : 101;
+                int middleOfoOO = 5 - Math.Abs(oOO - pointer), 
+                    start = positioner > 50 ? 0 : 101 - middleOfoOO, 
+                    control = positioner > 50 ? middleOfoOO : 101;
                 for (int widthOrHeight = start; widthOrHeight < control; widthOrHeight++)
                 {
-                    int desiredX = moveUpDown ? widthOrHeight : pointer, desiredY = moveUpDown ? pointer : widthOrHeight;
+                    int desiredX = moveUpDown ? widthOrHeight : pointer, 
+                        desiredY = moveUpDown ? pointer : widthOrHeight;
                     texture.SetPixel(desiredX, desiredY, arrowColor);
                 }
 

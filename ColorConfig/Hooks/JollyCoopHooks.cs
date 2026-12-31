@@ -51,14 +51,14 @@ namespace ColorConfig.Hooks
                 {
                     Color color = colSlider.color;
                     color[MenuToolObj.RGBSliderIDS.IndexOf(slider.ID)] = f;
-                    colSlider.color = SmallUtils.RWIIIClamp(color.RGB2Vector3(), CustomColorModel.RGB, out Vector3 newHSL).Vector32RGB();
-                    colSlider.hslColor = SmallUtils.FixNonHueSliderWonkiness(newHSL, colSlider.hslColor.HSL2Vector3()).Vector32HSL();
+                    colSlider.color = ColorHelper.RWIIIClamp(color.RGB2Vector3(), CustomColorModel.RGB, out Vector3 newHSL).Vector32RGB();
+                    colSlider.hslColor = ColorHelper.FixHSLExchangeWonkiness(newHSL, colSlider.hslColor.HSL2Vector3()).Vector32HSL();
                 }
                 if (MenuToolObj.HSVSliderIDS.Contains(slider.ID))
                 {
                     Vector3 hsv = ColConversions.HSL2HSV(colSlider.hslColor.HSL2Vector3());
                     hsv[MenuToolObj.HSVSliderIDS.IndexOf(slider.ID)] = f;
-                    SmallUtils.RWIIIClamp(hsv, CustomColorModel.HSV, out Vector3 newHSL);
+                    ColorHelper.RWIIIClamp(hsv, CustomColorModel.HSV, out Vector3 newHSL);
                     colSlider.hslColor = newHSL.Vector32HSL();
                     colSlider.HSL2RGB();
                 }
